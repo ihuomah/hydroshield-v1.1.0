@@ -1,0 +1,24 @@
+# HydroShield Guard policy. Rules are checked in this order;
+# the first rule a request breaks decides the exception code.
+# Register values are tenths of a percent: 850 = 85.0%.
+
+# Rule 1: only these sources may write. Names resolve through common/config.py
+# (172.20.0.20 in Docker, 127.0.0.20 in the loopback fallback).
+authorised_writers: [HMI_SOURCE]
+
+# Rule 2: read holding registers, write single register, write multiple registers.
+allowed_function_codes: [3, 6, 16]
+
+# Rule 3: INLET_CMD, PUMP_CMD, SP_LOW, SP_HIGH, RESET_REQUEST.
+writable_registers: [1, 2, 3, 4, 9]
+
+# Rule 4: safe setpoint values.
+setpoints:
+  sp_low: {register: 3, min: 300, max: 700}
+  sp_high: {register: 4, min: 400, max: 850}
+  min_gap: 50
+
+# Rule 5: process state, judged on the level the PLC reports.
+process_limits:
+  inlet_open_max_level: 850
+  pump_start_min_level: 200

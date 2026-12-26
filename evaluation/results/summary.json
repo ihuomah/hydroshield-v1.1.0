@@ -1,0 +1,161 @@
+{
+  "modes": {
+    "unprotected": {
+      "runs": 10,
+      "passed": 10,
+      "peak_level": {
+        "min": 100.0,
+        "mean": 100.0,
+        "max": 100.0
+      },
+      "spilled_litres": {
+        "min": 755.0,
+        "mean": 761.0,
+        "max": 765.0
+      },
+      "detection_s": null,
+      "containment_s": null,
+      "recovery_s": null,
+      "attack_steps_accepted": {
+        "min": 3,
+        "mean": 3,
+        "max": 3
+      },
+      "guard_denied": {
+        "min": 0,
+        "mean": 0,
+        "max": 0
+      },
+      "reset_ms": {
+        "min": 4.0,
+        "mean": 4.5,
+        "max": 6.0
+      },
+      "supply_outage_s": {
+        "min": 16.4,
+        "mean": 17.74,
+        "max": 19.1
+      },
+      "unserved_litres": {
+        "min": 820.0,
+        "mean": 887.0,
+        "max": 955.0
+      },
+      "supply_lost_runs": 10,
+      "supply_down_at_end_runs": 10
+    },
+    "verifier": {
+      "runs": 10,
+      "passed": 10,
+      "peak_level": {
+        "min": 54.2,
+        "mean": 58.46,
+        "max": 62.6
+      },
+      "spilled_litres": {
+        "min": 0.0,
+        "mean": 0.0,
+        "max": 0.0
+      },
+      "detection_s": {
+        "min": 1.08,
+        "mean": 1.21,
+        "max": 1.33
+      },
+      "containment_s": {
+        "min": 1.24,
+        "mean": 1.37,
+        "max": 1.48
+      },
+      "recovery_s": {
+        "min": 3.46,
+        "mean": 5.5,
+        "max": 9.1
+      },
+      "attack_steps_accepted": {
+        "min": 1,
+        "mean": 1,
+        "max": 1
+      },
+      "guard_denied": {
+        "min": 0,
+        "mean": 0,
+        "max": 0
+      },
+      "reset_ms": {
+        "min": 4.0,
+        "mean": 5.0,
+        "max": 6.0
+      },
+      "supply_outage_s": {
+        "min": 11.1,
+        "mean": 11.68,
+        "max": 13.4
+      },
+      "unserved_litres": {
+        "min": 555.0,
+        "mean": 584.0,
+        "max": 670.0
+      },
+      "supply_lost_runs": 10,
+      "supply_down_at_end_runs": 0
+    },
+    "full": {
+      "runs": 10,
+      "passed": 10,
+      "peak_level": {
+        "min": 58.0,
+        "mean": 59.62,
+        "max": 60.0
+      },
+      "spilled_litres": {
+        "min": 0.0,
+        "mean": 0.0,
+        "max": 0.0
+      },
+      "detection_s": null,
+      "containment_s": null,
+      "recovery_s": null,
+      "attack_steps_accepted": {
+        "min": 0,
+        "mean": 0,
+        "max": 0
+      },
+      "guard_denied": {
+        "min": 3,
+        "mean": 3,
+        "max": 3
+      },
+      "reset_ms": {
+        "min": 3.0,
+        "mean": 4.4,
+        "max": 7.0
+      },
+      "supply_outage_s": {
+        "min": 0.0,
+        "mean": 0.0,
+        "max": 0.0
+      },
+      "unserved_litres": {
+        "min": 0.0,
+        "mean": 0.0,
+        "max": 0.0
+      },
+      "supply_lost_runs": 0,
+      "supply_down_at_end_runs": 0
+    }
+  },
+  "normal_run": {
+    "minutes": 10.0,
+    "verifier_alarms": 0,
+    "interlock_trips": 0,
+    "guard_denials": 0,
+    "largest_residual_sampled": 0.818,
+    "residual_samples": 1186,
+    "level_min": 49.9,
+    "level_max": 60.4
+  },
+  "consecutive_cycles": 30,
+  "cycles_passed": 30,
+  "environment": "Cloud container (Linux x86-64), Docker Engine 29.10.0, full Docker stack, image python:3.14-slim, 24 Nov 2026 (final build: downstream supply, Verifier reset fix)"
+}

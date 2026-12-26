@@ -1,0 +1,144 @@
+# HydroShield lab: every component in its own container, on isolated networks.
+#
+#   control  172.20.0.0/24  HMI .20, attacker .66, Guard front .10
+#   plant    172.21.0.0/24  Guard back .10, PLC control interface .30
+#   safety   172.22.0.0/24  PLC safety interface .30, meters, Verifier .40
+#   display  172.23.0.0/24  simulator .30 -> HMI .20: actual state, simulation-only
+#   guard-ops 172.24.0.0/24 Guard .10 -> HMI .20: audit stream, mode
+#   verifier-ops 172.25.0.0/24 Verifier .40 -> HMI .20: status, arming
+#   browser  172.26.0.0/24  HMI .20 only; the twin is published on 127.0.0.1:8000
+#
+# All networks except "browser" are internal (no route out, no route between them).
+# The display and ops links are two-member networks, so no defender can reach the
+# simulator's ground truth and the attacker can reach none of them.
+name: hydroshield
+
+x-addresses: &addresses
+  HS_GUARD_FRONT: 172.20.0.10:502
+  HS_GUARD_OPS: 172.24.0.10:7001
+  HS_HMI_SOURCE: 172.20.0.20
+  HS_HMI_WEB: 172.26.0.20:8000
+  HS_PLC_CONTROL: 172.21.0.30:502
+  HS_PLC_SAFETY: 172.22.0.30:502
+  HS_FLOW_METERS: 172.22.0.30:5020
+  HS_SIM_DISPLAY: 172.23.0.30:7000
+  HS_VERIFIER_SOURCE: 172.22.0.40
+  HS_VERIFIER_OPS: 172.25.0.40:7002
+  HS_ATTACKER_SOURCE: 172.20.0.66
+  HS_ATTACKER_TRIGGER: 172.20.0.66:7066
+
+x-service: &service
+  image: hydroshield:1.1.0
+  pull_policy: never            # local image only: built once by the plant service, never pulled
+  init: true                    # forwards SIGTERM
+  stop_grace_period: 3s
+  restart: on-failure
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  environment: *addresses
+
+x-health: &health
+  interval: 2s
+  timeout: 2s
+  retries: 15
+
+networks:
+  control:
+    internal: true
+    ipam: { config: [{ subnet: 172.20.0.0/24 }] }
+  plant:
+    internal: true
+    ipam: { config: [{ subnet: 172.21.0.0/24 }] }
+  safety:
+    internal: true
+    ipam: { config: [{ subnet: 172.22.0.0/24 }] }
+  display:
+    internal: true
+    ipam: { config: [{ subnet: 172.23.0.0/24 }] }
+  guard-ops:
+    internal: true
+    ipam: { config: [{ subnet: 172.24.0.0/24 }] }
+  verifier-ops:
+    internal: true
+    ipam: { config: [{ subnet: 172.25.0.0/24 }] }
+  browser:
+    ipam: { config: [{ subnet: 172.26.0.0/24 }] }
+
+volumes:
+  guard-audit:
+
+services:
+  plant:
+    <<: *service
+    # Build the shared image once to prevent parallel image-name collisions.
+    build: .
+    pull_policy: missing          # build only when the image is absent, so offline starts never rebuild
+    command: ["python", "-m", "plant"]
+    networks:
+      plant: { ipv4_address: 172.21.0.30 }
+      safety: { ipv4_address: 172.22.0.30 }
+      display: { ipv4_address: 172.23.0.30 }
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('172.23.0.30', 7000), 1)"]
+
+  guard:
+    <<: *service
+    command: ["python", "-m", "guard"]
+    environment:
+      <<: *addresses
+      HS_GUARD_AUDIT: /data/guard_audit.db
+      HS_GUARD_MODE: enforce
+    volumes: ["guard-audit:/data"]
+    networks:
+      control: { ipv4_address: 172.20.0.10 }
+      plant: { ipv4_address: 172.21.0.10 }
+      guard-ops: { ipv4_address: 172.24.0.10 }
+    depends_on:
+      plant: { condition: service_healthy }
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('172.24.0.10', 7001), 1)"]
+
+  verifier:
+    <<: *service
+    command: ["python", "-m", "verifier"]
+    networks:
+      safety: { ipv4_address: 172.22.0.40 }
+      verifier-ops: { ipv4_address: 172.25.0.40 }
+    depends_on:
+      plant: { condition: service_healthy }
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('172.25.0.40', 7002), 1)"]
+
+  attacker:
+    <<: *service
+    command: ["python", "-m", "attack", "--serve"]
+    tty: true                   # colour output in "docker compose logs -f attacker"
+    networks:
+      control: { ipv4_address: 172.20.0.66 }
+    depends_on:
+      guard: { condition: service_healthy }
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('172.20.0.66', 7066), 1)"]
+
+  hmi:
+    <<: *service
+    command: ["python", "-m", "hmi"]
+    ports: ["127.0.0.1:8000:8000"]    # loopback host binding
+    networks:
+      control: { ipv4_address: 172.20.0.20 }
+      display: { ipv4_address: 172.23.0.20 }
+      guard-ops: { ipv4_address: 172.24.0.20 }
+      verifier-ops: { ipv4_address: 172.25.0.20 }
+      browser: { ipv4_address: 172.26.0.20 }
+    depends_on:
+      guard: { condition: service_healthy }
+      verifier: { condition: service_healthy }
+      attacker: { condition: service_healthy }
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('172.26.0.20', 8000), 1)"]

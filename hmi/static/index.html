@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HydroShield Digital Twin</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 4 7v8c0 7.5 5.1 13.4 12 15 6.9-1.6 12-7.5 12-15V7z' fill='%2322d3ee'/%3E%3C/svg%3E">
+</head>
+<body class="demo">
+<header class="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" class="brand-mark" aria-hidden="true"><path d="M16 2 4 7v8c0 7.5 5.1 13.4 12 15 6.9-1.6 12-7.5 12-15V7z"/><path class="drop" d="M16 9c3 4 5 6.6 5 9a5 5 0 0 1-10 0c0-2.4 2-5 5-9z"/></svg>
+    <div>
+      <h1>HydroShield</h1>
+      <p class="tagline">Water Facility Digital Twin · Fictional Lab Plant</p>
+    </div>
+  </div>
+  <div class="config-wrap">
+    <button id="config" class="btn config" aria-haspopup="menu" title="Security configuration (M cycles)"><span id="config-label">Protected Facility</span> ▾</button>
+    <span id="lab-badge" class="lab-badge" hidden>Lab Experiment · Defences Reduced</span>
+    <div id="config-menu" class="config-menu" role="menu" hidden></div>
+  </div>
+  <div class="actions">
+    <button id="btn-attack" class="btn danger" title="Runs the real attack script on the attacker machine">Launch Attack <kbd>A</kbd></button>
+    <button id="btn-reset" class="btn" title="Start a fresh run of this configuration">Restart <kbd>R</kbd></button>
+    <button id="btn-timeline" class="btn ghost" aria-pressed="false" title="Recorded events, step by step">Timeline <kbd>T</kbd></button>
+    <button id="btn-view" class="btn ghost" aria-pressed="false" title="Switch between Presentation Mode and Engineer View"><span id="view-label">Engineer View</span> <kbd>D</kbd></button>
+    <span id="link" class="link-state" role="status">Connecting…</span>
+  </div>
+</header>
+
+<main class="grid">
+  <section class="panel operator" aria-labelledby="op-title">
+    <h2 id="op-title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H3z"/><path d="M9 20h6M12 16v4" fill="none"/></svg>Operator HMI</h2>
+    <p class="sub">PLC registers read through Guard</p>
+    <div class="op-body">
+      <div class="op-gauge" aria-hidden="true"><div id="op-fill" class="op-fill"></div><div class="op-band"></div></div>
+      <div class="op-readings">
+        <div class="big-number"><span id="op-level">--.-</span><small>%</small></div>
+        <div id="op-level-state" class="chip ok">Level Normal</div>
+        <dl class="facts">
+          <dt>Inlet Valve</dt><dd id="op-inlet">--</dd>
+          <dt>Outlet Pump</dt><dd id="op-pump">--</dd>
+          <dt>Setpoints</dt><dd id="op-setpoints">--</dd>
+          <dt>Interlock</dt><dd id="op-interlock">--</dd>
+        </dl>
+      </div>
+    </div>
+    <p id="op-reset-status" class="note"></p>
+    <button id="btn-interlock" class="btn wide" title="Operator command, sent through Guard">Request Reset <kbd>I</kbd></button>
+    <p class="source" id="op-source">Modbus reads through Guard</p>
+  </section>
+
+  <section class="panel scene-panel" data-state="normal" aria-labelledby="sim-title">
+    <div class="scene-head">
+      <div>
+        <h2 id="sim-title">Facility</h2>
+        <p class="sub sim-only">Water level and flows are the simulation's true state (a real operator only has the HMI)</p>
+      </div>
+      <div class="scene-figures">
+        <div><span class="label">Real Level</span><strong id="sim-level">--.-%</strong></div>
+        <div><span class="label">Spilled</span><strong id="sim-spill">0 L</strong></div>
+        <div><span class="label">Downstream Supply</span><strong id="sim-supply">--</strong></div>
+      </div>
+    </div>
+    <div class="scene-wrap">
+      <svg id="scene" viewBox="40 42 925 476" role="img" aria-label="Water facility with its control system, driven by the live simulation"></svg>
+      <div id="banner" class="banner" hidden role="alert"></div>
+      <div class="hud" aria-live="polite">
+        <div class="caption"><strong id="cap-title">Connecting…</strong><span id="cap-sub"></span></div>
+        <div class="readout readout-op">
+          <span class="label">Operator HMI</span>
+          <b id="hud-op">--</b>
+        </div>
+        <div class="readout readout-real">
+          <span class="label">Real Level</span>
+          <b id="hud-real">--</b>
+          <span id="hud-spill" class="spill-note"></span>
+        </div>
+        <div class="readout readout-supply" data-on="true">
+          <span class="label">Downstream Supply</span>
+          <b id="hud-supply">--</b>
+          <span id="hud-supply-note" class="spill-note"></span>
+        </div>
+        <div class="defences">
+          <div class="def" id="def-guard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg><span class="name">Command Security</span><span class="val">--</span></div>
+          <div class="def" id="def-verifier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l2-6 4 12 2-6h7" fill="none"/></svg><span class="name">Process Monitoring</span><span class="val">--</span></div>
+          <div class="def" id="def-interlock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10h12v11H6z"/><path d="M8.5 10V7a3.5 3.5 0 0 1 7 0v3" fill="none"/></svg><span class="name">Safety System</span><span class="val">--</span></div>
+        </div>
+        <div class="legend" aria-hidden="true">
+          <span><i class="sw control"></i>Control Network</span>
+          <span><i class="sw safety"></i>Safety Network</span>
+          <span><i class="sw io"></i>PLC Wiring</span>
+        </div>
+        <div id="story" class="story">
+          <span class="dots"><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></span>
+          <span id="story-text"></span>
+          <button id="story-next" class="btn small primary"></button>
+        </div>
+      </div>
+      <div id="popover" class="popover" role="dialog" hidden></div>
+      <div id="tip" class="tip" role="tooltip" hidden></div>
+      <div id="summary" class="summary" role="dialog" aria-labelledby="sum-title" hidden>
+        <h3 id="sum-title"></h3>
+        <ol id="sum-parts"></ol>
+        <div class="pop-actions"><button id="sum-replay" class="btn small primary">Replay Attack</button><button id="sum-close" class="btn small">Close</button></div>
+      </div>
+      <div id="replay-bar" class="replay-bar" role="toolbar" aria-label="Replay controls" hidden>
+        <span class="replay-tag">Replay</span>
+        <button id="rp-prev" class="btn small" title="Previous Stage" aria-label="Previous Stage">◀◀</button>
+        <button id="rp-play" class="btn small primary">Pause</button>
+        <button id="rp-next" class="btn small" title="Next Stage" aria-label="Next Stage">▶▶</button>
+        <button id="rp-speed" class="btn small" title="Playback Speed (recorded timing unchanged)">0.5×</button>
+        <span id="rp-time" class="replay-time">0:00 / 0:00</span>
+        <button id="rp-live" class="btn small">Back to Live</button>
+      </div>
+      <div id="toast" class="toast" role="status" hidden></div>
+    </div>
+    <svg id="network" viewBox="0 0 1000 254" role="img" aria-label="Network architecture: control, plant and safety networks"></svg>
+  </section>
+
+  <section class="panel security" aria-label="Security systems">
+    <article class="card" id="guard-card">
+      <header><h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg>Guard</h2><span class="role">Command Security</span><span id="guard-mode" class="chip">--</span></header>
+      <div class="counters">
+        <div><strong id="guard-denied">0</strong><span>Rejected</span></div>
+        <div><strong id="guard-would">0</strong><span>Would Reject</span></div>
+        <div><strong id="guard-allowed">0</strong><span>Allowed</span></div>
+      </div>
+      <ol id="guard-recent" class="recent"></ol>
+    </article>
+    <article class="card" id="verifier-card">
+      <header><h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l2-6 4 12 2-6h7" fill="none"/></svg>Verifier</h2><span class="role">Process Monitoring</span><span id="verifier-mode" class="chip">--</span></header>
+      <div class="balance">
+        <div class="bar-row"><span>Flows: Expected</span><div class="bar"><i id="bar-expected"></i></div><b id="v-expected">--</b></div>
+        <div class="bar-row"><span>PLC: Reported</span><div class="bar"><i id="bar-observed"></i></div><b id="v-observed">--</b></div>
+        <div class="bar-row"><span>Mismatch</span><div class="bar residual"><i id="bar-residual"></i><em class="threshold" title="threshold 1.0 pp"></em></div><b id="v-residual">--</b></div>
+      </div>
+      <div class="streak"><span>Checks over 1.0 pp (3 = Trip)</span><span id="streak" class="dots"><i></i><i></i><i></i></span></div>
+      <div id="verifier-alarm" class="alarm" hidden>Reported level contradicts physics</div>
+    </article>
+    <article class="card" id="interlock-card">
+      <header><h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10h12v11H6z"/><path d="M8.5 10V7a3.5 3.5 0 0 1 7 0v3" fill="none"/></svg>Safety System</h2><span class="role">PLC Interlock</span><span id="il-state" class="chip">--</span></header>
+      <p id="il-text" class="il-text"></p>
+    </article>
+  </section>
+
+  <section class="panel events" aria-labelledby="ev-title">
+    <h2 id="ev-title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none"/></svg>Event Record</h2>
+    <p class="sub" id="tz-note"></p>
+    <ol id="event-log" class="event-log" aria-live="polite"></ol>
+  </section>
+
+  <section class="panel terminal" aria-labelledby="term-title">
+    <h2 id="term-title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3z"/><path d="m7 9 3 3-3 3M12 15h5" fill="none"/></svg>Attacker's Terminal</h2>
+    <div id="attack-console" class="console"><p class="muted">Idle.</p></div>
+  </section>
+</main>
+
+<aside id="timeline" class="timeline" hidden aria-label="Recorded events">
+  <header><h2>Event Timeline</h2><button id="timeline-close" class="btn small ghost" aria-label="Close">×</button></header>
+  <ol id="timeline-list" class="timeline-list"></ol>
+  <div class="inspect-nav"><button id="inspect-prev" class="btn small">◀</button><span id="inspect-pos"></span><button id="inspect-next" class="btn small">▶</button></div>
+  <div id="inspect" class="inspect"><p class="muted">No events yet.</p></div>
+  <p class="note-recorded">Recorded events from this run, not a live view.</p>
+</aside>
+
+<div id="offline" class="offline" hidden>
+  <div><strong>Live Data Lost</strong><span>The display is frozen. Nothing shown here is being updated.</span></div>
+</div>
+
+<footer class="foot">
+  Fictional lab plant. Every value and movement comes from the running simulation and real Modbus traffic.
+  Keys: <kbd>A</kbd> Launch Attack · <kbd>R</kbd> Restart · <kbd>M</kbd> Configuration · <kbd>T</kbd> Summary (Timeline in Engineer View) · <kbd>I</kbd> Request Reset · <kbd>D</kbd> Engineer View
+</footer>
+<script src="/static/scene.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

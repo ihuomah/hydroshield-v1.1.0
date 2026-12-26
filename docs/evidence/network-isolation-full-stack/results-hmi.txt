@@ -1,0 +1,19 @@
+# Environment: Cloud container (Linux), Docker Engine 29.10.0, Compose v5.7.1, image hydroshield:1.0 (python:3.14-slim)
+# Date: 2026-11-22T22:23Z
+# Command: docker compose exec -T hmi python -m evaluation.isolation_check hmi
+
+Reachability from: hmi
+
+PASS  guard front (Modbus)     172.20.0.10:502    reachable  (expected reachable)
+PASS  attacker trigger         172.20.0.66:7066   reachable  (expected reachable)
+PASS  twin web, control side   172.20.0.20:8000   blocked    (expected blocked)
+PASS  PLC control interface    172.21.0.30:502    blocked    (expected blocked)
+PASS  PLC safety interface     172.22.0.30:502    blocked    (expected blocked)
+PASS  flow meters              172.22.0.30:5020   blocked    (expected blocked)
+PASS  simulator display        172.23.0.30:7000   reachable  (expected reachable)
+PASS  guard ops                172.24.0.10:7001   reachable  (expected reachable)
+PASS  verifier ops             172.25.0.40:7002   reachable  (expected reachable)
+PASS  twin web, browser side   172.26.0.20:8000   reachable  (expected reachable)
+INFO  internet (1.1.1.1:443)   1.1.1.1:443    reachable  (not judged)
+
+Result: ALL PASS

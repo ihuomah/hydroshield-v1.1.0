@@ -26,14 +26,6 @@ Unauthorised interference with industrial control systems can compromise operati
 
 Simulation outcomes are illustrative and should not be interpreted as predictions of real-world system performance.
 
-## Results and Validation
-
-Evaluation results are documented in the README and `docs/test_results.md`, with the corresponding test environments and validation methods identified. Historical test results and current release verification are reported separately.
-
-Results should be interpreted within the scope of the simulated environment and its documented limitations.
-
-Further details are available in `docs/limitations.md`.
-
 ## Development and Attribution
 
 I developed HydroShield as an independent engineering project to explore industrial control system security, defensive mechanisms and operational resilience.

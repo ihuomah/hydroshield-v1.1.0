@@ -186,3 +186,9 @@ evaluation/results/*.db
 
 # Untracked private notes and development archives
 /private/
+
+# Locally generated evidence and evaluation outputs
+/docs/evidence/
+/evaluation/results/
+*.pcap
+*.pcapng

@@ -1,6 +1,6 @@
 """Summarise the Modbus TCP traffic in a packet capture (no Wireshark needed).
 
-    python -m evaluation.pcap_summary docs/evidence/pcap/attack-full-protection-control.pcap
+    python -m evaluation.pcap_summary path/to/local-capture.pcap
 
 Reads classic libpcap files with Ethernet framing (what tcpdump -w writes on a
 Docker bridge) and prints one line per Modbus request or response. Routine

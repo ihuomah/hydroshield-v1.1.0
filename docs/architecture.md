@@ -51,7 +51,7 @@ flowchart LR
 | verifier-ops | 172.25.0.0/24 | Verifier .40, HMI .20 | Status for the twin; arm/disarm |
 | browser | 172.26.0.0/24 | HMI .20 | Publishes the twin on 127.0.0.1:8000 only |
 
-All networks except the browser network are internal. The browser interface is bound to localhost; the lab attacker cannot directly reach the plant or safety networks. See the [isolation results](test_results.md).
+All networks except the browser network are internal. The browser interface is bound to localhost; the lab attacker cannot directly reach the plant or safety networks. See the [network isolation checks](test_results.md).
 
 ## Process and Data Paths
 
@@ -91,4 +91,4 @@ Configuration changes and restarts start a new run; the HMI rejects stale events
 
 Replay uses recorded state frames and events for the current run (10 Hz, up to four minutes) and does not send control commands. The separate loopback fallback runs the same five services but does **not** provide network isolation.
 
-See [Security Mechanisms](security_mechanisms.md) for policy, detection and recovery, [Interface Validation](ux_audit.md) for the visual data paths, and [Limitations](limitations.md) for assumptions.
+See [Security Mechanisms](security_mechanisms.md) for policy, detection and recovery, [Reading the Digital Twin](interface.md) for the visual data paths, and [Limitations](limitations.md) for assumptions.

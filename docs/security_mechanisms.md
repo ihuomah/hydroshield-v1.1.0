@@ -81,10 +81,3 @@ A refused reset leaves the interlock latched. An accepted reset clears the trip,
 ## Security Coverage and Limitations
 
 HydroShield demonstrates prevention, independent detection, controlled containment and recovery using real Modbus traffic in an isolated simulation. It does not demonstrate authenticated Modbus, compromise of the safety network or detection of every possible sensor manipulation. A plausible rate-of-change spoof or compromised reference meters can evade the water-balance check. The PLC interlock is a simulated safety mechanism, not a certified safety instrumented system.
-
-Further engineering details, evaluation evidence and design assumptions:
-
-- [Architecture and Register Maps](architecture.md)
-- [Threat Model](threat_model.md)
-- [Test Results](test_results.md)
-- [Limitations and Future Work](limitations.md)

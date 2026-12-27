@@ -14,7 +14,7 @@ Select each configuration, allow approximately five seconds for readings to sett
 
 Use **What Happened** to review the incident. **Replay Attack** displays the recorded run without sending commands to the running plant. **Restart** starts a new run; **Request Reset** releases the interlock only when the PLC permits it and retains the incident record.
 
-![Detection Only safety shutdown](evidence/screenshots/06-lab-detection-only-safety-shutdown.jpg)
+![Detection Only safety shutdown](screenshots/06-lab-detection-only-safety-shutdown.jpg)
 
 ## Interface
 

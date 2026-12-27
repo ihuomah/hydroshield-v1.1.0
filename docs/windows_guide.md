@@ -60,7 +60,7 @@ node evaluation/story_check.js http://127.0.0.1:8000
 node evaluation/ui_check.js http://127.0.0.1:8000
 ```
 
-These checks reset the lab; do not run them during a demonstration. Historical and current release results are distinguished in [Validation Results](test_results.md).
+These checks reset the lab; do not run them during a demonstration. See [test results](test_results.md) for the environments used.
 
 ## Troubleshooting
 

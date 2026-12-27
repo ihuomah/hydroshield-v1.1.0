@@ -1,47 +1,24 @@
-# Validation Results
+# Testing HydroShield
 
-Results are separated by test environment and date. HydroShield is a time-compressed simulation; these results are not predictions of real industrial performance.
+## Release 1.1.0
 
-## Release 1.1.0: Container Hardening and Regression
-
-**26 December 2026 | Windows Docker Desktop, hardened Linux container**
-
-The release image `hydroshield:1.1.0` (image ID `c1eb317425c7`) uses Python 3.14.11 Alpine 3.25, with the base image pinned by SHA-256 digest. The runtime was migrated from Debian Slim to Alpine and pip/ensurepip removed after dependency installation and verification. The existing non-root user, network isolation and other container controls were retained; application logic and pinned requirements versions were unchanged.
-
-### Container Vulnerability Assessment
-
-Docker Scout 1.18.3, 26 December 2026. Both original and final images were assessed on the same date for comparison. The earlier 22 December assessment reported 85 findings; the original image returned 104 when rescanned on 26 December.
-
-| Metric | Original image | Release 1.1.0 |
-|---|---:|---:|
-| Critical | 2 | 0 |
-| High | 18 | 0 |
-| Medium | 39 | 0 |
-| Low | 45 | 0 |
-| Total reported findings | 104 | 0 |
-| Docker-reported image size | 234 MB | 130 MB |
-| Indexed packages | 173 | 63 |
-
-Image size fell by 44.4%. Zero reported findings is a point-in-time scanner result, not proof of absolute security. New advisories and scanner database changes may alter results. Raw hardening reports are retained outside the portfolio release directory.
-
-### Release Verification
+On 26 December 2026, I verified that all five services started on Windows Docker Desktop and that the lab worked offline with the image cached.
 
 | Check | Result |
 |---|---|
-| Automated backend and loopback integration | 146 passed in 56.45 s inside the hardened Linux container |
-| Manual functional checks | 16/16 passed across the three configurations and interface |
-| Docker network isolation | 54/54 assessed checks passed; one HMI internet connectivity observation was informational |
-| Standard Docker Compose deployment | All five services healthy |
-| Offline startup and operation | Confirmed by the project owner |
-| Official release tag | Identical tested image; standard Compose deployment started successfully |
+| Backend and loopback integration tests | 146 passed in the Linux container |
+| Manual checks across the three configurations and interface | 16 of 16 passed |
+| Network isolation | 54 of 54 assessed checks passed. The HMI internet connectivity observation was informational. |
 
-The hardened image verification did not repeat the historical 30-run measured evaluation or automated Playwright browser suites.
+I moved the runtime from Debian Slim to a digest-pinned Python 3.14.11 Alpine 3.25 image and removed pip and ensurepip after installation. The application logic and pinned dependencies stayed the same. Image size fell from 234 MB to 130 MB.
 
-## Historical Measured Evaluation
+Docker Scout 1.18.3 reported 104 findings on the original image and none on the release image when both were scanned on 26 December 2026. Results can change as new advisories appear.
 
-**24 November 2026 | Linux cloud, full Docker stack, Python 3.14 Debian Slim**
+## How the Defences Affected Water Supply
 
-Ten runs per configuration, interleaved: **30/30 passed**. Evaluation was driven through the same lab API as the interface.
+On 24 November 2026, all 30 runs met their expected outcomes on the earlier Debian Slim Docker stack. The scenarios ran in alternating configurations through the same API as the interface. A pass in No Defences means the simulation reproduced the expected overflow.
+
+The 30 runs and automated browser checks were not repeated on the Alpine release. The timings describe a time-compressed simulation.
 
 | Metric (mean) | Protected Facility | Detection Only | No Defences |
 |---|---:|---:|---:|
@@ -56,23 +33,7 @@ Ten runs per configuration, interleaved: **30/30 passed**. Evaluation was driven
 
 Times are relative to the first attack write where applicable. A separate 10-minute normal run recorded no alarms or interlock trips. The detection-only result illustrates the availability cost of controlled containment.
 
-![Peak level by configuration](../evaluation/results/peak_level_chart.svg)
-
-[Run data](../evaluation/results/runs.csv) · [Full measured summary and ranges](../evaluation/results/summary.md)
-
-## Historical Engineering Checks
-
-| Check | Date / environment | Recorded result |
-|---|---|---|
-| Backend and loopback suite | 24–25 Nov, Linux cloud | 146 passed (142 unit, 4 integration) |
-| Detector threshold study | Nov, offline simulation | 100 seeds; 298,800 checks; no false alarms with aligned sampling; 100/100 attacks detected |
-| Docker network isolation and Modbus captures | Nov, Debian cloud stack | All assessed paths passed; denied writes absent from plant-network capture |
-| Automated browser validation | 25 Nov, Debian cloud stack, headless Chromium | 5/5 story scenarios and 62/62 interaction checks passed |
-| Dependency advisory audit | 22 Dec, pinned Python requirements | 23 versions checked; no known findings or skipped packages |
-| Backend regression | 22 Dec, Linux x86-64, Python 3.12.16 virtual environment | 146 passed in 55.82 s; no broken dependencies |
-| Earlier Windows host tests | Nov, owner-reported Windows 11 | 108 unit and 4 end-to-end tests passed |
-
-Historical records are retained separately from the hardened release results. Selected supporting evidence: [network isolation](evidence/network-isolation-full-stack/), [packet captures](evidence/pcap/), [story check](evidence/story-check/results-cloud.txt), [browser interaction check](evidence/ui-check/results-cloud.txt), [dependency audit](evidence/dependency-audit/results.json) and [22 December regression](evidence/release-regression/pytest-linux.txt).
+In a separate study with aligned sampling, Verifier detected 100 of 100 simulated incidents with no false alarms across 298,800 normal checks. Earlier Chromium tests passed five scenarios and 62 interaction checks. Packet captures showed that blocked writes did not reach the plant network.
 
 ## Reproduce the Checks
 

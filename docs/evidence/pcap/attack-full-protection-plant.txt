@@ -1,4 +1,0 @@
-# attack-full-protection-plant.pcap: Modbus requests and responses, routine reads hidden
-# Captured with tcpdump on the Docker bridge, cloud environment, 2026-11-22
-# Command: python -m evaluation.pcap_summary docs/evidence/pcap/attack-full-protection-plant.pcap --writes-only
-

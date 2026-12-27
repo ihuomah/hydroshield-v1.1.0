@@ -1,6 +1,6 @@
 # MITRE ATT&CK® for ICS mapping
 
-Technique IDs were verified against MITRE's ICS ATT&CK STIX data on 22 November 2026. T1692.001 Command Message replaces the revoked T0855 identifier. [Verification record](evidence/attack-ids/verification.txt).
+Technique IDs were verified against MITRE's ICS ATT&CK STIX data on 22 November 2026. T1692.001 Command Message replaces the revoked T0855 identifier.
 
 | Technique | Tactic | In HydroShield | Prevented by | Detected or contained by |
 |---|---|---|---|---|
